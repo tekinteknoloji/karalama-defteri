@@ -1,5 +1,11 @@
 # Karalama Defteri değişiklik günlüğü
 
+## Windows 2.6.3 — 24.11.2026
+
+- Mevcut gruplar notları, resimleri ve alt gruplarıyla başka grubun altına taşınabilir.
+- Grup sağ tık menüsüne Grubu taşı ve Ana gruplara seçenekleri eklendi. Grubun orta kısmına bırakmak alt grup yapar, kenarına bırakmak kardeş sırasını değiştirir.
+- Kendisinin veya alt grubunun içine taşıma engellenir. Üst grup değişikliği senkron metadatasını günceller.
+
 ## Windows 2.6.2 — 24.11.2026
 
 - Sürüm göstergesi, Hakkında ve tepsi ipucunda SemVer derleme metadatası gizlenir. Sürüm ve derleme tarihi kısa biçimde gösterilir.

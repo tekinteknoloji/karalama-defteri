@@ -117,19 +117,25 @@ public sealed partial class Center
             var selected = SelectedGroup == id && scope.SelectedIndex == category;
             var row = AddSidebarRow(target, caption, glyph, () => SelectGroup(id, category), selected, count, color, font);
             row.Tag = (id, category);
-            if (category == 0 && id != null)
+            if (category == 0)
             {
                 row.AllowDrop = true;
                 row.DragOver += (_, e) =>
                 {
-                    e.Effects = e.Data.GetDataPresent(NotesDrag) || id > 0 && e.Data.GetDataPresent(GroupDrag)
+                    e.Effects = id != null && e.Data.GetDataPresent(NotesDrag) || id != 0 && e.Data.GetDataPresent(GroupDrag)
                         ? DragDropEffects.Move : DragDropEffects.None;
                     e.Handled = true;
                 };
                 row.Drop += (_, e) =>
                 {
-                    if (e.Data.GetData(NotesDrag) is long[] ids) MoveNotes(ids, id == 0 ? null : id);
-                    if (id > 0 && e.Data.GetData(GroupDrag) is long source) Reorder(source, id.Value);
+                    if (id != null && e.Data.GetData(NotesDrag) is long[] ids) MoveNotes(ids, id == 0 ? null : id);
+                    if (id != 0 && e.Data.GetData(GroupDrag) is long source)
+                    {
+                        var y = e.GetPosition(row).Y;
+                        if (id > 0 && (y < row.ActualHeight * 0.25 || y > row.ActualHeight * 0.75))
+                            Reorder(source, id.Value);
+                        else MoveGroup(source, id);
+                    }
                     e.Handled = true;
                 };
             }
@@ -177,6 +183,16 @@ public sealed partial class Center
             var menu = new ContextMenu();
             Menu(menu, "Grubu Markdown olarak dışa aktar…", () => ExportGroup(group));
             Menu(menu, "Alt grup oluştur…", () => EditGroup(null, parent: group));
+            var move = new MenuItem { Header = "Grubu taşı" };
+            menu.Items.Add(move);
+            Menu(move, "Ana gruplara", () => MoveGroup(group.Id, null));
+            move.SubmenuOpened += (_, _) =>
+            {
+                move.Items.Clear();
+                Menu(move, "Ana gruplara", () => MoveGroup(group.Id, null));
+                foreach (var parent in store.Groups().Where(parent => store.CanMoveGroup(group.Id, parent.Id)))
+                    Menu(move, parent.Name, () => MoveGroup(group.Id, parent.Id));
+            };
             Menu(menu, "Yeniden adlandır", () => EditGroup(group));
             var colors = new MenuItem { Header = "Renk" };
             menu.Items.Add(colors);
@@ -359,6 +375,25 @@ public sealed partial class Center
             for (var i = 0; i < groups.Count; i++) store.UpdateGroup(groups[i] with { Order = i + 1 });
         });
         RefreshCards();
+    }
+
+    private void MoveGroup(long id, long? parentId)
+    {
+        if (!Flush(false)) return;
+        try
+        {
+            var previous = store.MoveGroup(id, parentId);
+            var parent = store.Groups().FirstOrDefault(group => group.Id == parentId);
+            if (parent != null) expandedGroups.Add(parent.Uuid);
+            RefreshCards();
+            Notify("Grup, notları ve alt gruplarıyla taşındı.", () =>
+            {
+                var oldParent = store.Groups().FirstOrDefault(group => group.Uuid == previous.ParentUuid);
+                MoveGroup(id, oldParent?.Id);
+            });
+        }
+        catch (InvalidOperationException error) { Notify(error.Message); }
+        catch (SqliteException) { Notify("Grup taşınamadı. Tekrar deneyin."); }
     }
 
     private void PopulateMoveMenu(MenuItem move, Card card)

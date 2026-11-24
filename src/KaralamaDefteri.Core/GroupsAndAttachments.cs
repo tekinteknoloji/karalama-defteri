@@ -164,6 +164,40 @@ public sealed partial class NoteStore
         return (long)get.ExecuteScalar()!;
     }
 
+    public bool CanMoveGroup(long id, long? parentId)
+    {
+        var groups = Groups();
+        var source = groups.FirstOrDefault(group => group.Id == id);
+        if (source == null) return false;
+        if (parentId == null) return true;
+        var parent = groups.FirstOrDefault(group => group.Id == parentId);
+        if (parent == null || parent.Archived != source.Archived) return false;
+        var ancestors = new HashSet<string>(StringComparer.Ordinal) { source.Uuid };
+        var byUuid = groups.ToDictionary(group => group.Uuid);
+        while (parent != null)
+        {
+            if (!ancestors.Add(parent.Uuid)) return false;
+            parent = parent.ParentUuid == null ? null : byUuid.GetValueOrDefault(parent.ParentUuid);
+        }
+        return true;
+    }
+
+    public NoteGroup MoveGroup(long id, long? parentId)
+    {
+        NoteGroup? previous = null;
+        Atomic(() =>
+        {
+            if (!CanMoveGroup(id, parentId))
+                throw new InvalidOperationException("Grup kendisinin veya alt grubunun içine taşınamaz.");
+            var groups = Groups();
+            previous = groups.Single(group => group.Id == id);
+            var parent = parentId == null ? null : groups.Single(group => group.Id == parentId);
+            Execute("UPDATE groups SET parent_uuid=$parent,updated_at=utc_ms(),device_id=local_device() WHERE id=$id",
+                ("$parent", parent?.Uuid), ("$id", id));
+        });
+        return previous!;
+    }
+
     public void UpdateGroup(NoteGroup group) => Execute("""
         UPDATE groups SET name=$name,color=$color,is_archived=$archived,sort_order=$order WHERE id=$id
         """, ("$name", group.Name.Trim()), ("$color", group.Color), ("$archived", group.Archived), ("$order", group.Order), ("$id", group.Id));

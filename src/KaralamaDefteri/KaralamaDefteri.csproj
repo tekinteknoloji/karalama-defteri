@@ -8,7 +8,7 @@
     <DebugType>embedded</DebugType>
     <AssemblyName>KaralamaDefteri</AssemblyName>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <Version>2.6.2</Version>
+    <Version>2.6.3</Version>
     <StableUpdateFeed Condition="'$(StableUpdateFeed)' == ''">https://github.com/tekinteknoloji/karalama-defteri/releases/latest/download/latest.json</StableUpdateFeed>
     <BetaUpdateFeed Condition="'$(BetaUpdateFeed)' == ''">https://github.com/tekinteknoloji/karalama-defteri/releases/download/beta/latest.json</BetaUpdateFeed>
     <ApplicationIcon>Resources/app.ico</ApplicationIcon>
