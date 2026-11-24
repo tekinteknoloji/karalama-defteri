@@ -245,6 +245,8 @@ public sealed partial class EditorPane : DockPanel
         editor.TextArea.SelectionBorder = null;
         editor.TextArea.SelectionForeground = editor.Foreground;
         editor.TextArea.Caret.CaretBrush = Theme.Brush("Accent");
+        editor.TextArea.TextView.LinkTextForegroundBrush = Theme.Brush("Link");
+        editor.TextArea.TextView.Redraw();
         ApplySyntax();
     }
 

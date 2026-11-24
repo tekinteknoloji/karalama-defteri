@@ -1,0 +1,20 @@
+Owner: CN=Karalama Defteri, O=Tekin Teknoloji
+Issuer: CN=Karalama Defteri, O=Tekin Teknoloji
+Serial number: 95099a3f61213b84
+Valid from: Tue Nov 17 00:21:06 TRT 2026 until: Thu Nov 09 00:21:06 TRT 2056
+Certificate fingerprints:
+	 SHA1: 92:2C:96:82:18:17:A2:27:0B:88:21:1E:68:6C:A4:CC:8F:E2:BE:6A
+	 SHA256: 4F:9C:F5:FD:62:07:8C:2D:E4:10:2F:BB:7F:C9:32:3B:7C:CF:65:CE:6A:DE:50:4E:24:6E:F5:D7:AE:A3:F0:2D
+Signature algorithm name: SHA256withRSA
+Subject Public Key Algorithm: 3072-bit RSA key
+Version: 3
+
+Extensions:
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: D8 66 D7 A7 05 A2 74 A2   4A DB 12 5B 51 DE C5 B6  .f....t.J..[Q...
+0010: 22 12 46 FC                                        ".F.
+]
+]

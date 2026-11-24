@@ -1,0 +1,6 @@
+<tr-TR>
+İlk Google Play deneme sürümü.
+Otomatik kayıtlı notlar, resimler, gruplar ve alt gruplar.
+Google Drive ile Windows arasında eşitleme.
+Doğrulayıcı için canlı QR tarama ve seçili hesapları QR ile dışa aktarma.
+</tr-TR>

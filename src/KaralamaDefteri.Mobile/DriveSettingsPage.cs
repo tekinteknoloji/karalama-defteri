@@ -31,8 +31,8 @@ internal sealed class DriveSettingsPage : ContentPage
         };
         daily.PropertyChanged += (_, change) =>
         {
-            if (change.PropertyName == nameof(TimePicker.Time))
-                drive.DailyTime = TimeOnly.FromTimeSpan(daily.Time).ToString("HH:mm");
+            if (change.PropertyName == nameof(TimePicker.Time) && daily.Time is TimeSpan selectedTime)
+                drive.DailyTime = TimeOnly.FromTimeSpan(selectedTime).ToString("HH:mm");
         };
         frequency.SetAppThemeColor(Picker.TextColorProperty, MobileStyle.LightText, MobileStyle.DarkText);
         area.SetAppThemeColor(Picker.TextColorProperty, MobileStyle.LightText, MobileStyle.DarkText);

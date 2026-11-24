@@ -1,5 +1,31 @@
 # Karalama Defteri değişiklik günlüğü
 
+## Windows 2.6.2 — 24.11.2026
+
+- Sürüm göstergesi, Hakkında ve tepsi ipucunda SemVer derleme metadatası gizlenir. Sürüm ve derleme tarihi kısa biçimde gösterilir.
+
+## Android 0.6.3 — 24.11.2026
+
+- Not editöründe sistem bağlantı rengi açık ve koyu tema için okunaklı bakır tonlarına bağlandı.
+- Sürüm kodu 72 olarak artırıldı.
+
+## Windows 2.6.1 — 24.11.2026
+
+- Editörde web ve e-posta bağlantıları tema paletindeki okunaklı bakır rengi kullanır. Tema değişiminde açık editörlerin bağlantı rengi yenilenir.
+
+## Android 0.6.2 Google Play — 20.11.2026
+
+- Play otomatik koruma koşulu için minimum Android API seviyesi 24’e yükseltildi. Play paketi Android 7.0 ve üzerini destekler.
+- Play sürüm kodu 71 oldu. Paket ön kontrolüne minimum API doğrulaması eklendi.
+
+## Android 0.6.1 Google Play hazırlığı — 20.11.2026
+
+- Google Play dosyaları için play klasörü ve imzalı AAB derleme betiği eklendi.
+- Play kanalına özel güncelleme ekranı Google Play mağaza sayfasını açar.
+- Türkçe mağaza metinleri ve yayın kontrol listesi hazırlandı.
+- Play kanalı .NET 10 ile API 36 hedefler. İmzalı AAB, yapısal kontrolü ve 24 adet 64 bit yerel kütüphanenin 16 KB hizalama kontrolünü geçti.
+- Google Play üzerinden kurulum ve mağaza kabulü bekliyor.
+
 ## Android 0.6.0 adayı — 18.11.2026
 
 - Doğrulayıcı, kamera önizlemesinde QR kodunu fotoğraf çekmeden tarar.

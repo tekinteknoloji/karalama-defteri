@@ -1,0 +1,9 @@
+artifacts/
+logs/
+tools/
+*.aab
+*.apk
+*.keystore
+*.jks
+*.p12
+*.dpapi

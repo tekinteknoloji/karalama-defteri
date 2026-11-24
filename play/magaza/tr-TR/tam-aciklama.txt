@@ -1,0 +1,27 @@
+Karalama Defteri, günlük notlarınızı ve iş bilgilerinizi tek yerde düzenlemenize yardımcı olur. Yazmaya başlayın, notlarınız otomatik kaydedilsin.
+
+NOTLARINIZI DÜZENLEYİN
+Notları gruplara ve alt gruplara ayırın. Etiketlerle konulara göre filtreleyin, başlık ve içerikte arama yapın. Kart ve liste görünümleri arasında geçiş yapın.
+
+RESİMLER EKLEYİN
+Galeriden resim seçin veya kamerayla fotoğraf çekip notunuza ekleyin. Notun resimlerini görüntüleyicide açın.
+
+YAPILACAKLARI TAKİP EDİN
+Kontrol listeleriyle tamamlanan işleri işaretleyin. İsteğe bağlı Pano modülüyle işleri sütunlara ayırın.
+
+WINDOWS İLE EŞİTLEYİN
+Google Drive hesabınıza bağlanarak notlarınızı ve resimlerinizi Karalama Defteri’nin Windows uygulamasıyla eşitleyin. İki cihazda aynı Google hesabını, Drive alanını ve senkron parolasını kullanın. Buluta gönderilen senkron verileri cihazınızda şifrelenir.
+
+GÜVENLİĞİ KENDİNİZ YÖNETİN
+İsteğe bağlı yerel şifrelemeyi açın. Desteklenen cihazlarda biyometriyle kilit açın. Ana parolanızı Güvenlik ayarlarından değiştirebilirsiniz.
+
+DOĞRULAMA KODLARINIZ
+Yerel şifreleme açıkken Doğrulayıcı modülünü kullanın. Kamera önizlemesinden QR tarayın, desteklenen Google Authenticator aktarım QR’larını içe alın ve seçtiğiniz TOTP hesaplarını QR olarak dışa aktarın.
+
+SİZE UYGUN GÖRÜNÜM
+Açık ve koyu temaları kullanın. Telefon ve katlanabilir ekranlarda genişliğe uyarlanan arama ve filtrelerle çalışın. İhtiyaç duymadığınız modülleri Özellikler sayfasından kapatın.
+
+Temel not işlemleri çevrimdışı çalışır. Google Drive eşitlemesi için internet bağlantısı ve Google hesabı gerekir. Windows uygulaması ayrıca indirilir.
+
+Geliştiren Tekin Teknoloji
+https://tekinteknoloji.com

@@ -6,7 +6,7 @@ namespace KaralamaDefteri;
 internal static class BuildInfo
 {
     private static readonly Assembly Assembly = typeof(BuildInfo).Assembly;
-    public static string Version { get; } = Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+    public static string Version { get; } = Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+', 2)[0];
     public static DateTimeOffset BuiltAt { get; } = DateTimeOffset.ParseExact(
         Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "BuildTimeUtc").Value!,
         "O", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
