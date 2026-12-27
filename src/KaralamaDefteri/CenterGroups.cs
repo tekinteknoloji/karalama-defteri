@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -28,7 +29,7 @@ public sealed partial class Center
     private Button? sidebarToggle;
     private int newGroupIndex;
 
-    private UIElement BuildSidebar()
+    private UIElement BuildSidebar(UIElement workspace)
     {
         if (long.TryParse(store.Setting("group"), out var selected)) SelectedGroup = selected;
         if (SelectedGroup > 0)
@@ -40,7 +41,33 @@ public sealed partial class Center
         }
         if (int.TryParse(store.Setting("scope"), out var current)) scope.SelectedIndex = Math.Clamp(current, 0, 2);
         splitGroups = store.Setting("splitGroups") == "1";
-        var panel = new DockPanel { Width = 206, Margin = new Thickness(0, 0, 10, 0) };
+        const double minWidth = 176, maxWidth = 460, defaultWidth = 206, workspaceMinimum = 540, gutter = 10;
+        var preferredWidth = double.TryParse(store.Setting("sidebarWidth"), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out var savedWidth) && double.IsFinite(savedWidth)
+            ? Math.Clamp(savedWidth, minWidth, maxWidth) : defaultWidth;
+        var layout = new Grid();
+        var sidebar = new ColumnDefinition();
+        var divider = new ColumnDefinition();
+        layout.ColumnDefinitions.Add(sidebar);
+        layout.ColumnDefinitions.Add(divider);
+        layout.ColumnDefinitions.Add(new ColumnDefinition());
+        var grip = new GridSplitter
+        {
+            Width = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Stretch,
+            ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+            ShowsPreview = true, ToolTip = "Kenar çubuğu genişliği · sürükle veya ok tuşlarını kullan"
+        };
+        System.Windows.Automation.AutomationProperties.SetName(grip, "Kenar çubuğu genişliği");
+        Grid.SetColumn(grip, 1);
+        Grid.SetColumn(workspace, 2);
+        var panel = new DockPanel();
+        layout.Children.Add(panel);
+        layout.Children.Add(grip);
+        layout.Children.Add(workspace);
+        var collapsed = false;
+        grip.DragCompleted += (_, e) => { if (!e.Canceled) SaveWidth(); };
+        grip.KeyUp += (_, e) => { if (e.Key is Key.Left or Key.Right) SaveWidth(); };
+        layout.SizeChanged += (_, _) => ApplyWidth();
         panel.SetResourceReference(Panel.BackgroundProperty, "BarBrush");
         sidebarToggle = Button("‹");
         sidebarToggle.ClearValue(PaddingProperty);
@@ -49,21 +76,43 @@ public sealed partial class Center
         sidebarToggle.Margin = new Thickness(0, 8, 8, 0);
         sidebarScroll = new ScrollViewer { Content = groupRows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Margin = new Thickness(10, 0, 10, 0) };
+        var slim = new Style(typeof(System.Windows.Controls.Primitives.ScrollBar),
+            (Style)FindResource(typeof(System.Windows.Controls.Primitives.ScrollBar)));
+        slim.Setters.Add(new Setter(WidthProperty, 8d));
+        sidebarScroll.Resources.Add(slim.TargetType, slim);
         sidebarBottom.Margin = new Thickness(10, 6, 10, 10);
         sidebarToggle.Click += (_, _) => SetCollapsed(sidebarScroll.Visibility == Visibility.Visible);
         Add(panel, sidebarToggle, Dock.Top);
         Add(panel, sidebarBottom, Dock.Bottom);
         panel.Children.Add(sidebarScroll);
         SetCollapsed(false);
-        return panel;
+        return layout;
 
-        void SetCollapsed(bool collapsed)
+        void SetCollapsed(bool value)
         {
+            collapsed = value;
             sidebarScroll.Visibility = sidebarBottom.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            panel.Width = collapsed ? 42 : 206;
+            grip.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            ApplyWidth();
             sidebarToggle.Content = collapsed ? "›" : "‹";
             sidebarToggle.ToolTip = collapsed ? "Kenar çubuğunu genişlet" : "Kenar çubuğunu daralt";
             System.Windows.Automation.AutomationProperties.SetName(sidebarToggle, (string)sidebarToggle.ToolTip);
+        }
+
+        void ApplyWidth()
+        {
+            divider.Width = new GridLength(gutter);
+            sidebar.MinWidth = collapsed ? 42 : minWidth;
+            sidebar.MaxWidth = collapsed ? 42 : layout.ActualWidth <= 0 ? maxWidth
+                : Math.Clamp(layout.ActualWidth - workspaceMinimum - gutter, minWidth, maxWidth);
+            sidebar.Width = new GridLength(Math.Clamp(preferredWidth, sidebar.MinWidth, sidebar.MaxWidth));
+        }
+
+        void SaveWidth()
+        {
+            if (collapsed) return;
+            preferredWidth = Math.Clamp(sidebar.Width.Value, minWidth, maxWidth);
+            store.Set("sidebarWidth", preferredWidth.ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -85,6 +134,11 @@ public sealed partial class Center
         groupButtons.Clear();
         var groups = store.Groups();
         if (SelectedGroup > 0 && !groups.Any(group => group.Id == SelectedGroup)) SelectedGroup = null;
+        var byKey = groups.ToDictionary(g => g.Uuid);
+        var path = new HashSet<string>();
+        var current = groups.FirstOrDefault(g => g.Id == SelectedGroup);
+        while (current != null && path.Add(current.Uuid))
+            current = current.ParentUuid is { } key ? byKey.GetValueOrDefault(key) : null;
         groupRows.Children.Add(Section("GÖRÜNÜMLER"));
         Row(groupRows, "Tümü", "▦", null, 0);
         Row(groupRows, "Grupsuz", "○", 0, 0);
@@ -94,7 +148,26 @@ public sealed partial class Center
         create.SetResourceReference(StyleProperty, "SidebarIcon");
         create.ToolTip = "Yeni grup";
         System.Windows.Automation.AutomationProperties.SetName(create, "Yeni grup");
-        groupRows.Children.Add(Section("GRUPLAR", create));
+        var collapseBranches = Button("−", () =>
+        {
+            if (groupEdit != null) return;
+            expandedGroups.Clear();
+            var byUuid = groups.ToDictionary(group => group.Uuid);
+            var selection = groups.FirstOrDefault(group => group.Id == SelectedGroup);
+            while (selection?.ParentUuid is { } parent && expandedGroups.Add(parent))
+                selection = byUuid.GetValueOrDefault(parent);
+            RefreshSidebar();
+            if (SelectedGroup is long id && groupButtons.TryGetValue(id, out var selectedRow)) selectedRow.Focus();
+        });
+        collapseBranches.ClearValue(PaddingProperty);
+        collapseBranches.ClearValue(MarginProperty);
+        collapseBranches.SetResourceReference(StyleProperty, "SidebarIcon");
+        collapseBranches.ToolTip = "Seçili grubun yolu dışındaki dalları kapat";
+        System.Windows.Automation.AutomationProperties.SetName(collapseBranches, (string)collapseBranches.ToolTip);
+        var groupActions = new StackPanel { Orientation = Orientation.Horizontal };
+        groupActions.Children.Add(collapseBranches);
+        groupActions.Children.Add(create);
+        groupRows.Children.Add(Section("GRUPLAR", groupActions));
         newGroupIndex = groupRows.Children.Count;
         GroupSection(false);
         if (groups.Any(g => g.Archived))
@@ -102,6 +175,7 @@ public sealed partial class Center
             groupRows.Children.Add(Section("ARŞİVLENMİŞ GRUPLAR"));
             GroupSection(true);
         }
+        AddSidebarRow(sidebarBottom, "Şifre üretici", "\uE8D7", OpenPasswordGenerator, glyphFont: "Segoe MDL2 Assets");
         if (Features.Enabled(Feature.Authenticator))
             AddSidebarRow(sidebarBottom, "Doğrulayıcı", "\uE72E", OpenAuthenticator, glyphFont: "Segoe MDL2 Assets");
         if (Features.Enabled(Feature.BoardDeadlines))
@@ -153,13 +227,20 @@ public sealed partial class Center
         void GroupRow(NoteGroup group, int depth, bool hasChildren)
         {
             var row = Row(groupRows, group.Name, "●", group.Id, 0, count: group.Count, color: group.Color ?? "#7C8BA4");
+            if (hasChildren || path.Contains(group.Uuid)) row.FontWeight = FontWeights.SemiBold;
             if (row.Parent is Border marker)
             {
-                marker.Margin = new Thickness(Math.Min(depth, 8) * 10, 0, 0, 2);
+                marker.Child = null;
+                var panel = new DockPanel();
+                for (var i = 0; i < Math.Min(depth, 6); i++)
+                {
+                    var guide = new Border { Width = 12, BorderThickness = new Thickness(1, 0, 0, 0),
+                        Margin = new Thickness(0, 0, 0, -1), IsHitTestVisible = false };
+                    guide.SetResourceReference(Border.BorderBrushProperty, path.Contains(group.Uuid) ? "AccentBrush" : "BorderBrush");
+                    Add(panel, guide, Dock.Left);
+                }
                 if (hasChildren)
                 {
-                    marker.Child = null;
-                    var panel = new DockPanel();
                     var expanded = expandedGroups.Contains(group.Uuid);
                     var toggle = Button(expanded ? "▾" : "▸", () =>
                     {
@@ -173,10 +254,17 @@ public sealed partial class Center
                     toggle.ClearValue(MarginProperty);
                     toggle.ClearValue(PaddingProperty);
                     toggle.SetResourceReference(StyleProperty, "SidebarIcon");
+                    toggle.Width = 19;
+                    if (expanded) toggle.SetResourceReference(ForegroundProperty, "AccentBrush");
                     Add(panel, toggle, Dock.Left);
-                    panel.Children.Add(row);
-                    marker.Child = panel;
                 }
+                else Add(panel, new Border { Width = 19, IsHitTestVisible = false }, Dock.Left);
+                var highlight = new Border { Child = row, BorderThickness = marker.BorderThickness };
+                if (SelectedGroup == group.Id && scope.SelectedIndex == 0)
+                    highlight.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
+                marker.BorderThickness = new Thickness(0);
+                panel.Children.Add(highlight);
+                marker.Child = panel;
             }
             groupButtons.Add(group.Id, row);
             row.ToolTip = group.Latest == null ? group.Name : $"{group.Name} · {group.Count} not · {DateTimeOffset.Parse(group.Latest):dd.MM.yyyy HH:mm}";
@@ -205,9 +293,9 @@ public sealed partial class Center
         }
     }
 
-    private DockPanel Section(string title, Button? action = null)
+    private DockPanel Section(string title, UIElement? action = null)
     {
-        var header = new DockPanel { Margin = new Thickness(2, 16, 2, 6) };
+        var header = new DockPanel { Margin = new Thickness(2, 8, 2, 3) };
         if (action != null) Add(header, action, Dock.Right);
         var label = new TextBlock { Text = title, FontSize = 11, FontWeight = FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center };
@@ -222,6 +310,7 @@ public sealed partial class Center
         var row = Button("", action);
         row.ClearValue(PaddingProperty);
         row.ClearValue(MarginProperty);
+        row.Height = 26;
         row.SetResourceReference(StyleProperty, selected ? "SidebarSelectedRow" : "SidebarRow");
         System.Windows.Automation.AutomationProperties.SetName(row, caption);
         var content = new DockPanel();
@@ -241,7 +330,7 @@ public sealed partial class Center
             VerticalAlignment = VerticalAlignment.Center });
         row.Content = content;
         var marker = new Border { Child = row, BorderThickness = new Thickness(3, 0, 0, 0),
-            Margin = new Thickness(0, 0, 0, 2) };
+            Margin = new Thickness(0, 0, 0, 1) };
         if (selected) marker.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
         target.Children.Add(marker);
         sidebarRows.Add(row);

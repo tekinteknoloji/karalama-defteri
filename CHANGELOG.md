@@ -1,5 +1,19 @@
 # Karalama Defteri değişiklik günlüğü
 
+## Windows 2.7.1 — 26.12.2026
+
+- GitHub paketi yerel Google Drive yapılandırması olmadan hazırlandı. Drive için mevcut Veri/google-oauth.json dosyası gerekir.
+
+## Windows 2.7.0 — 26.12.2026 · Yerel test
+
+- Sol menüde Şifre üretici ile 8–64 karakterlik şifre oluşturma, karakter türlerini seçme ve kopyalama eklendi.
+- Grup satırları sıklaştırıldı, kaydırma çubuğu inceltildi. Açık dallar ve seçili yol vurgulandı.
+
+## Windows 2.6.4 — 12.12.2026
+
+- Sol kenar çubuğu sağ kenarından sürüklenerek boyutlandırılabilir. Tercih uygulama yeniden açıldığında korunur.
+- Grup ağacında dallar kılavuz çizgileriyle gösterilir ve grup simgeleri aynı hizada durur. Gruplar başlığındaki düğme, seçili grubun yolu dışındaki dalları kapatır.
+
 ## Windows 2.6.3 — 24.11.2026
 
 - Mevcut gruplar notları, resimleri ve alt gruplarıyla başka grubun altına taşınabilir.
@@ -259,4 +273,3 @@
 ## 1.0.0
 
 - İlk Faz 1 yayını. Otomatik kayıt, sekmeli editör, Türkçe tam metin araması, not kartları, arşiv, çöp kutusu, tepsi ve global kısayollar.
-

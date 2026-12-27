@@ -137,8 +137,6 @@ public sealed partial class Center : Window
         footer.Children.Add(status);
         Add(root, footer, Dock.Bottom);
         Add(root, supportReminder, Dock.Bottom);
-        Add(root, BuildSidebar(), Dock.Left);
-
         var body = cardBody = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(380), MinWidth = 240 });
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(9) });
@@ -156,7 +154,7 @@ public sealed partial class Center : Window
         body.Children.Add(tabs);
         Grid.SetColumnSpan(boardView, 2);
         body.Children.Add(boardView);
-        root.Children.Add(body);
+        root.Children.Add(BuildSidebar(body));
 
         search.TextChanged += (_, _) =>
         {

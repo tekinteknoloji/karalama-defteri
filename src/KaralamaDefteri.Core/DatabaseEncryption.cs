@@ -98,7 +98,7 @@ public sealed partial class NoteStore
     {
         var options = new SqliteConnectionStringBuilder
         {
-            DataSource = path, Mode = mode, Pooling = false, ForeignKeys = foreignKeys, DefaultTimeout = 5
+            DataSource = path, Mode = mode, Pooling = false, DefaultTimeout = 5
         };
         var connection = new SqliteConnection(options.ToString());
         try
@@ -106,13 +106,18 @@ public sealed partial class NoteStore
             connection.Open();
             if (password != null)
             {
-                using var key = connection.CreateCommand();
-                key.CommandText = "SELECT quote($password)";
-                key.Parameters.AddWithValue("$password", password);
-                var quoted = (string)key.ExecuteScalar()!;
-                key.CommandText = "PRAGMA key = " + quoted;
-                key.ExecuteNonQuery();
+                // Set the key before preparing any SQL on an encrypted database.
+                var key = System.Text.Encoding.UTF8.GetBytes(password);
+                try
+                {
+                    var result = SQLitePCL.raw.sqlite3_key(connection.Handle!, key);
+                    SqliteException.ThrowExceptionForRC(result, connection.Handle);
+                }
+                finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(key); }
             }
+            using var configuration = connection.CreateCommand();
+            configuration.CommandText = foreignKeys ? "PRAGMA foreign_keys = ON" : "PRAGMA foreign_keys = OFF";
+            configuration.ExecuteNonQuery();
             return connection;
         }
         catch
