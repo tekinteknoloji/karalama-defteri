@@ -194,5 +194,11 @@ Google Drive destekli paket için Google Cloud masaüstü OAuth dosyasını derl
 
 ## Destek ol
 
-Karalama Defteri ücretsiz ve reklamsızdır. Destek gönüllüdür ve tüm kullanıcılar aynı özelliklere erişir. **Hakkında → Destek ol** bölümünden GitHub’da yıldız verebilir, hata veya öneri bildirebilir ve indirme bağlantısını paylaşabilirsiniz. Ödeme düğmeleri bağlantılar yapılandırıldığında görünür.
+Karalama Defteri reklamsızdır ve kişisel, ticari olmayan kullanım için ücretsizdir. Destek gönüllüdür ve tüm kullanıcılar aynı özelliklere erişir. **Hakkında → Destek ol** bölümünden GitHub’da yıldız verebilir, hata veya öneri bildirebilir ve indirme bağlantısını paylaşabilirsiniz. Ödeme düğmeleri bağlantılar yapılandırıldığında görünür.
 Geliştiren **Tekin Teknoloji** · [tekinteknoloji.com](https://tekinteknoloji.com)
+
+## Lisans
+
+Bu sürüm [TT Lisans (Tekin Teknoloji Lisansı) 1.0](LICENSE) kapsamındadır. Kişisel ve ticari olmayan kullanım ücretsizdir. İşletme içi kullanım ve müşteri adına yapılan çalışmalar dahil ticari kullanım için önceden ücretli, yazılı lisans alınmalıdır.
+
+[Ticari lisans talebi açın](https://github.com/tekinteknoloji/karalama-defteri/issues/new?title=Ticari%20lisans%20talebi). Talepler herkese açıktır. Kişisel veya gizli bilgi paylaşmayın.
