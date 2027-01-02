@@ -1,6 +1,6 @@
 # Karalama Defteri değişiklik günlüğü
 
-## Android 0.8.0 (76) — 02.01.2027 · Google Play Alpha incelemesine gönderildi
+## Android 0.8.0 (76) — 02.01.2027 · GitHub APK ve otomatik güncelleme · Google Play Alpha incelemesine gönderildi
 
 - Şifre üretici, sol menünün sonunda Doğrulayıcı altına taşındı.
 - Doğrulayıcıda QR ile içe aktarma, seçim önizlemesi ve tekrar kontrolü eklendi. Sayaçlı hesaplar destekleniyor.

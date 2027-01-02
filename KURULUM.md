@@ -13,7 +13,7 @@
 ## Android
 
 - **Google Play kapalı testi** — Test davetini aldığınız Google hesabıyla katılım bağlantısını açın. Katıldıktan sonra [Play Store](https://play.google.com/store/apps/details?id=com.tekinteknoloji.karalamadefteri) üzerinden **Yükle** veya **Güncelle**’yi seçin. Android 7 ve üzerini hedefleyen 0.8.0 (76) Alpha incelemesine gönderildi. Dağıtım açılana kadar önceki sürümü görebilirsiniz.
-- **GitHub APK** — [Android 0.6.5](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/android-v0.6.5) sayfasında **Assets** bölümünden APK’yı indirin ve açın. Kurulum izni istenirse yalnızca dosyayı açtığınız uygulamaya verin. Kurulumdan sonra izni kapatabilirsiniz. Bu pakette 0.8.0 menüsü bulunmaz.
+- **GitHub APK** — [Android 0.8.0](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/android-v0.8.0) sayfasında **Assets** bölümünden APK’yı indirin ve açın. Kurulum izni istenirse yalnızca dosyayı açtığınız uygulamaya verin. Kurulumdan sonra izni kapatabilirsiniz. Android 7 veya üzeri gerekir. Mevcut GitHub kurulumunda **Ayarlar → Güncellemeler → Şimdi kontrol et → Kur** yolunu izleyin.
 
 Mevcut kurulumu aynı kanaldan güncelleyin. İmza uyuşmazlığı veya eski sürüm uyarısında uygulamayı kaldırmayın. Yerel notları ve doğrulayıcı hesaplarını kaybedebilirsiniz. Önce yedeklerinizi ve diğer cihazdaki kayıtları kontrol edin.
 

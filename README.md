@@ -2,11 +2,11 @@
 
 **Windows ve Android için Türkçe not defteri.** Müşteri ve proje notlarını firmalara göre ayırın, notlara ekran görüntüsü ekleyin ve aradığınızı arama kutusundan bulun. Yazdıklarınız otomatik kaydedilir. Windows sürümü klasörüyle birlikte taşınabilir.
 
-[Windows 2.7.1 EXE](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/v2.7.1) · [Android 0.6.5 APK](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/android-v0.6.5) · [Tüm sürümler](https://github.com/tekinteknoloji/karalama-defteri/releases)
+[Windows 2.7.1 EXE](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/v2.7.1) · [Android 0.8.0 APK](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/android-v0.8.0) · [Tüm sürümler](https://github.com/tekinteknoloji/karalama-defteri/releases)
 
 [Kurulum kılavuzu](KURULUM.md) · [Kullanım kılavuzu](KULLANIM.md) · [Sürüm geçmişi](CHANGELOG.md)
 
-Android 0.8.0 (76) Google Play Alpha kapalı testi için incelemeye gönderildi. Yukarıdaki GitHub APK’sı 0.6.5 sürümüdür. Yeni menü ve hesap aktarımı için cihazınızdaki sürümü kontrol edin.
+Android 0.8.0 (76) Google Play Alpha kapalı testi için incelemeye gönderildi. GitHub APK’sını kullananlar **Ayarlar → Güncellemeler → Şimdi kontrol et** ile 0.8.0 sürümüne geçebilir.
 
 ## Kılavuz
 
@@ -26,7 +26,7 @@ Android 0.8.0 (76) Google Play Alpha kapalı testi için incelemeye gönderildi.
 
 **GitHub APK:**
 
-1. Android sürümünün **Assets** bölümünden **KaralamaDefteri-Android.apk** dosyasını indirip açın. Android isterse APK’yı açan kaynağa kurulum izni verin. Yayın APK’sı Android 6 ve üzerini hedefler.
+1. Android sürümünün **Assets** bölümünden **KaralamaDefteri-Android.apk** dosyasını indirip açın. Android isterse APK’yı açan kaynağa kurulum izni verin. Yayın APK’sı Android 7 ve üzerini hedefler.
 2. **Yeni not** ile yazmaya başlayın. **Gruplar** çekmecesinden firma seçebilir ve aramada `@grup` filtresini kullanabilirsiniz. Notlara dosya seçiciden, kameradan veya Android paylaşım menüsünden resim ekleyebilirsiniz.
 3. **⋯ → Ayarlar → Özellikler** üzerinden Pano veya Doğrulayıcı’yı açın. Doğrulayıcı için önce **Güvenlik → Şifrelemeyi aç** ile ana parola belirleyin. Android 11 ve üzerinde cihaz ekran kilidiyle biyometrik kilidi de etkinleştirebilirsiniz. Şifreli veritabanı uygulama yeniden başlatıldığında ana parola ister.
 4. **Ayarlar → Hızlı not widget’ı** ile ana ekrana bir kısayol ekleyebilir veya uygulama simgesine uzun basıp **Yeni not** seçebilirsiniz.
