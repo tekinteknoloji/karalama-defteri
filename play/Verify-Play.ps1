@@ -28,7 +28,8 @@ if ($LASTEXITCODE) { throw 'Yerel kütüphane kontrolü tamamlanamadı.' }
 $native = Get-Content -LiteralPath (Join-Path $directory 'native-alignment.json') -Raw | ConvertFrom-Json
 $signatureOutput = & (Join-Path (Split-Path $java) 'jarsigner.exe') -verify $Bundle 2>&1
 $signed = $LASTEXITCODE -eq 0 -and [bool]($signatureOutput -match 'jar verified')
-$passed = $targetApi -ge 36 -and $minimumApi -ge 24 -and !$installPermission -and $signed -and $native.all_64bit_libraries_aligned
+$passed = $targetApi -ge 36 -and $minimumApi -ge 24 -and !$installPermission -and $signed -and
+    $native.all_64bit_libraries_aligned -and $native.all_64bit_libraries_relro_safe
 [ordered]@{
     version = $manifest.manifest.GetAttribute('versionName', $android)
     versionCode = $manifest.manifest.GetAttribute('versionCode', $android)
@@ -39,9 +40,10 @@ $passed = $targetApi -ge 36 -and $minimumApi -ge 24 -and !$installPermission -an
     bundletoolValidation = $true
     installPackagesPermission = $installPermission
     native16kbAligned = $native.all_64bit_libraries_aligned
+    native16kbRelroSafe = $native.all_64bit_libraries_relro_safe
     technicalPrechecksPassed = $passed
     playConsoleAcceptance = 'Bekliyor'
     sha256 = (Get-FileHash -LiteralPath $Bundle -Algorithm SHA256).Hash
 } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory 'yayin-durumu.json') -Encoding utf8
 if (!$passed) { throw 'Paket teknik yayın ön kontrollerini geçemedi. yayin-durumu.json dosyasına bakın.' }
-Write-Output 'İmza, AAB yapısı, hedef API, izin ve 64 bit ELF hizalaması kontrolleri geçti.'
+Write-Output 'İmza, AAB yapısı, hedef API, izin, 64 bit ELF ve RELRO kontrolleri geçti.'

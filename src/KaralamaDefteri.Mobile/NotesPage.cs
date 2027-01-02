@@ -10,7 +10,7 @@ internal sealed partial class NotesPage : ContentPage
     private readonly Entry search = MobileStyle.Entry("Notlarda ara");
     private readonly Button clearTag = MobileStyle.Button("×");
     private readonly Label heading = MobileStyle.Label("Tümü", 17, true);
-    private readonly VerticalStackLayout groupList = new() { Spacing = 6, Padding = 12 };
+    private readonly VerticalStackLayout groupList = new() { Spacing = 2, Padding = 8 };
     private readonly Grid drawer = new() { IsVisible = false };
     private readonly HashSet<string> expandedGroups = new(StringComparer.Ordinal);
     private readonly GridItemsLayout columns = new(2, ItemsLayoutOrientation.Vertical) { HorizontalItemSpacing = 8, VerticalItemSpacing = 8 };
@@ -163,6 +163,11 @@ internal sealed partial class NotesPage : ContentPage
         drawer.Add(shade);
         var panel = new ScrollView { WidthRequest = 272, HorizontalOptions = LayoutOptions.Start, Content = groupList };
         panel.SetAppThemeColor(VisualElement.BackgroundColorProperty, MobileStyle.LightBar, MobileStyle.DarkBar);
+        panel.HandlerChanged += (_, _) =>
+        {
+            if (panel.Handler?.PlatformView is Android.Views.View view)
+                view.ScrollBarSize = (int)Math.Ceiling(3 * view.Resources!.DisplayMetrics!.Density);
+        };
         drawer.Add(panel);
         NavigationPage.SetHasNavigationBar(this, false);
         Content = root;
@@ -339,17 +344,28 @@ internal sealed partial class NotesPage : ContentPage
     {
         search.Unfocus();
         groupList.Children.Clear();
-        var drawerTitle = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto) } };
+        var groups = store.Groups();
+        var byKey = groups.ToDictionary(g => g.Uuid);
+        var path = new HashSet<string>();
+        var current = groups.FirstOrDefault(g => g.Id == group && scope == 0);
+        while (current != null && path.Add(current.Uuid))
+            current = current.ParentUuid is { } key ? byKey.GetValueOrDefault(key) : null;
+        var drawerTitle = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto) } };
         var title = MobileStyle.Label("Gruplar", 19, true);
         title.VerticalOptions = LayoutOptions.Center;
         drawerTitle.Add(title);
-        drawerTitle.Add(HeaderButton("×", "Grupları kapat", () => drawer.IsVisible = false), 1);
+        drawerTitle.Add(HeaderButton("−", "Seçili yol dışındaki dalları kapat", () =>
+        {
+            expandedGroups.Clear();
+            expandedGroups.UnionWith(path.Where(key => byKey[key].Id != group));
+            OpenDrawer();
+        }), 1);
+        drawerTitle.Add(HeaderButton("×", "Grupları kapat", () => drawer.IsVisible = false), 2);
         groupList.Children.Add(drawerTitle);
         Section("Görünümler");
         Add("Tümü", null, 0);
         Add("Grupsuz", 0, 0);
         Section("Kayıtlı gruplar");
-        var groups = store.Groups();
         AddGroupRows(false);
         AddNewGroup();
         if (groups.Any(item => item.Archived))
@@ -372,6 +388,11 @@ internal sealed partial class NotesPage : ContentPage
                 drawer.IsVisible = false;
                 await Navigation.PushAsync(new MobileAuthenticatorPage(store, drive, group));
             }));
+        groupList.Children.Add(MobileStyle.Button("Şifre üretici", async () =>
+        {
+            drawer.IsVisible = false;
+            await Navigation.PushAsync(new MobilePasswordPage());
+        }));
         drawer.IsVisible = true;
 
         void AddGroupRows(bool archived)
@@ -381,20 +402,35 @@ internal sealed partial class NotesPage : ContentPage
             foreach (var (item, depth) in NoteStore.VisibleGroupTree(section, expandedGroups))
             {
                 var row = GroupRow(item);
+                row.Padding = new Thickness(5, 2);
+                if (parents.Contains(item.Uuid) || path.Contains(item.Uuid)) row.FontAttributes = FontAttributes.Bold;
+                var accent = Color.FromArgb("#C96442");
                 var container = new Grid
                 {
-                    ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star) },
-                    Margin = new Thickness(Math.Min(depth, 8) * 8, 0, 0, 0)
+                    ColumnDefinitions = { new(new GridLength(44)), new(GridLength.Star) },
+                    Margin = new Thickness(Math.Min(depth, 6) * 10, 0, 0, 0)
                 };
+                for (int i = 1; i <= Math.Min(depth, 6); i++)
+                {
+                    var line = new BoxView { WidthRequest = 1, HorizontalOptions = LayoutOptions.Start,
+                        Margin = new Thickness(22 - 10 * i, 0, 0, -2), InputTransparent = true };
+                    line.SetAppThemeColor(BoxView.ColorProperty, path.Contains(item.Uuid) ? accent : MobileStyle.LightLine,
+                        path.Contains(item.Uuid) ? Color.FromArgb("#D97757") : MobileStyle.DarkLine);
+                    container.Add(line);
+                }
                 if (parents.Contains(item.Uuid))
                 {
                     var expanded = expandedGroups.Contains(item.Uuid);
-                    container.Add(HeaderButton(expanded ? "▾" : "▸",
+                    var toggle = HeaderButton(expanded ? "▾" : "▸",
                         item.Name + (expanded ? " · Alt grupları kapat" : " · Alt grupları aç"), () =>
                         {
                             if (!expandedGroups.Remove(item.Uuid)) expandedGroups.Add(item.Uuid);
                             OpenDrawer();
-                        }));
+                        });
+                    toggle.BackgroundColor = Colors.Transparent;
+                    toggle.BorderWidth = 0;
+                    if (expanded) toggle.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#99412A"), Color.FromArgb("#F59A7B"));
+                    container.Add(toggle);
                 }
                 container.Add(row, 1);
                 groupList.Children.Add(container);
@@ -404,7 +440,7 @@ internal sealed partial class NotesPage : ContentPage
         void Section(string label)
         {
             var section = MobileStyle.Label(label, 12, true);
-            section.Margin = new Thickness(4, 9, 4, 2);
+            section.Margin = new Thickness(4, 5, 4, 1);
             section.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#6B6A64"), Color.FromArgb("#A8A69C"));
             groupList.Children.Add(section);
         }

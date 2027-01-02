@@ -5,6 +5,34 @@ using Xunit;
 public sealed class AuthenticatorTests
 {
     [Fact]
+    public void RepeatedImportsPreserveExistingCounterAndSkipDuplicateQr()
+    {
+        var original = Authenticator.Parse($"otpauth://hotp/Test?secret={Secret(20)}&counter=42");
+        var copy = original with { Id = Guid.NewGuid(), Counter = 1 };
+        var time = Authenticator.Parse($"otpauth://totp/Test?secret={Secret(20)}&period=60");
+        var imported = new AuthenticatorMigration().Import(Authenticator.Export(time))!.Single();
+        Assert.Equal(time with { Id = imported.Id }, imported);
+        Assert.Equal(imported, Assert.Single(AuthenticatorMigration.NewAccounts([copy, imported, time], [original])));
+        var qr = AuthenticatorMigration.Export([original]).Single();
+        Assert.Equal(42L, new AuthenticatorMigration().Import(qr)!.Single().Counter);
+    }
+
+    [Fact]
+    public void PartialMigrationCountsUniquePagesAndCanBeCancelled()
+    {
+        var parts = AuthenticatorMigration.Export(Enumerable.Range(1, 4).Select(n =>
+            Authenticator.Parse($"otpauth://totp/Test{n}?secret={Secret(16+n)}")).ToArray());
+        var reader = new AuthenticatorMigration();
+        Assert.Null(reader.Import(parts[0]));
+        Assert.Null(reader.Import(parts[0]));
+        Assert.Equal((1, 2), (reader.Received, reader.Expected));
+        reader.Reset();
+        Assert.Null(reader.Import(parts[1]));
+        Assert.Equal(4, reader.Import(parts[0])!.Length);
+        Assert.Equal((0, 0), (reader.Received, reader.Expected));
+    }
+
+    [Fact]
     public void GoogleTransferExportRoundTripsSelectedAccountsAcrossMultipleCodes()
     {
         var accounts = Enumerable.Range(1, 5).Select(i => Authenticator.Parse(

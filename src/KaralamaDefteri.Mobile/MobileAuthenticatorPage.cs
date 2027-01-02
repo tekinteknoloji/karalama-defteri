@@ -39,6 +39,19 @@ internal sealed partial class MobileAuthenticatorPage : ContentPage
                 layout.Children.Add(MobileStyle.Label("Şifre ipuçları ile 2FA kodlarını aynı yerde tutmak 2FA’nın korumasını azaltır. Kritik hesaplar için ayrı bir cihaz önerilir."));
                 store.Set("mobileAuthenticatorNotice", "1");
             }
+            layout.Children.Add(MobileStyle.Label("Hesap aktarımı", 17, true));
+            layout.Children.Add(MobileStyle.Button("İçe aktar", async () =>
+            {
+                var choice = await DisplayActionSheet("Google Authenticator veya standart QR", "Vazgeç", null,
+                    "Kamerayla tara", "QR görseli seç");
+                if (choice == "Kamerayla tara") await ScanQr();
+                if (choice == "QR görseli seç") await ImportPicture();
+            }));
+            layout.Children.Add(MobileStyle.Button("Dışa aktar", async () => await ExportQr()));
+            layout.Children.Add(MobileStyle.Label("Google Authenticator’da Hesapları aktar → Hesapları dışa aktar yolunu izleyin. Tüm QR bölümlerini burada okutun. Diğer uygulamalardan standart kurulum QR’si de alabilirsiniz.", 13));
+            layout.Children.Add(status);
+            layout.Children.Add(preview);
+            layout.Children.Add(MobileStyle.Label("Elle ekle", 16, true));
             var name = MobileStyle.Entry("Hesap adı (elle ekleme)");
             var input = MobileStyle.Entry("Kurulum anahtarı veya otpauth bağlantısı");
             input.IsPassword = true;
@@ -50,10 +63,6 @@ internal sealed partial class MobileAuthenticatorPage : ContentPage
                 input.Text = "";
                 if (!string.IsNullOrWhiteSpace(value)) Import(value, name.Text);
             }, true));
-            layout.Children.Add(MobileStyle.Button("QR kodu tara", async () => await ScanQr()));
-            layout.Children.Add(MobileStyle.Button("QR görselinden aktar", async () => await ImportPicture()));
-            layout.Children.Add(MobileStyle.Button("Hesapları QR ile dışa aktar", async () => await ExportQr()));
-            layout.Children.Add(status);
             layout.Children.Add(accounts);
         }
         MobileStyle.SetContent(this, new ScrollView { Content = layout });
@@ -82,7 +91,7 @@ internal sealed partial class MobileAuthenticatorPage : ContentPage
         codes.Clear();
         accounts.Children.Clear();
         if (!new FeatureFlags(store).Enabled(Feature.Authenticator)) return;
-        foreach (var account in store.AuthenticatorAccounts().Where(account => account.Counter is null &&
+        foreach (var account in store.AuthenticatorAccounts().Where(account =>
                      (group is null || (account.Group ?? 0) == group)))
         {
             var code = MobileStyle.Label("", 23, true);
@@ -94,12 +103,29 @@ internal sealed partial class MobileAuthenticatorPage : ContentPage
                 drive.Changed();
                 Refresh();
             });
-            codes.Add((account, code));
+            if (account.Counter is null) codes.Add((account, code));
+            else code.Text = $"HOTP · Sayaç {account.Counter}";
+            async void CopyCode()
+            {
+                try
+                {
+                    var current = store.AuthenticatorAccounts().FirstOrDefault(a => a.Id == account.Id);
+                    if (current == null || current.Counter == long.MaxValue) return;
+                    var value = Authenticator.Code(current, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                    if (current.Counter is long counter)
+                    {
+                        store.SaveAuthenticatorAccounts([current with { Counter = counter + 1 }]);
+                        drive.Changed();
+                        code.Text = $"{value} · HOTP";
+                    }
+                    await Clipboard.Default.SetTextAsync(value);
+                }
+                catch (Exception) { status.Text = "Kod kopyalanamadı."; }
+            }
             accounts.Children.Add(new VerticalStackLayout
             {
                 Spacing = 5, Children = { MobileStyle.Label(info, 16, true), code,
-                    MobileStyle.Button("Kodu kopyala", async () =>
-                        await Clipboard.Default.SetTextAsync(Authenticator.Code(account, DateTimeOffset.UtcNow.ToUnixTimeSeconds()))),
+                    MobileStyle.Button(account.Counter is null ? "Kodu kopyala" : "Yeni kod üret ve kopyala", CopyCode),
                     remove }
             });
         }
@@ -158,24 +184,48 @@ internal sealed partial class MobileAuthenticatorPage : ContentPage
             OtpAccount[]? imported = value.StartsWith("otpauth", StringComparison.OrdinalIgnoreCase)
                 ? migration.Import(value)
                 : [Authenticator.Validate(new(Guid.NewGuid(), "", name?.Trim() ?? "", value, "SHA1", 6, 30, null))];
+            preview.Children.Clear();
             if (imported is null)
             {
-                status.Text = "Aktarımın sonraki QR bölümünü okut veya görselini seç.";
+                status.Text = $"QR {migration.Received} / {migration.Expected} alındı. Sonraki bölümü içe aktarın.";
+                preview.Children.Add(MobileStyle.Button("Aktarımı iptal et", ResetPreview));
                 return false;
             }
-            var supported = imported.Where(account => account.Counter is null)
-                .Select(account => account with { Group = group is > 0 ? group : null }).ToArray();
-            if (supported.Length == 0) throw new FormatException();
-            store.SaveAuthenticatorAccounts(supported);
-            drive.Changed();
-            status.Text = $"{supported.Length} TOTP hesabı eklendi.";
-            Refresh();
+            migration.Reset();
+            var fresh = AuthenticatorMigration.NewAccounts(imported, store.AuthenticatorAccounts());
+            status.Text = $"{imported.Length} hesap okundu. {imported.Length - fresh.Length} tekrar atlandı.";
+            if (fresh.Length == 0) return true;
+            var selected = AddSelection(preview, fresh, true);
+            preview.Children.Add(MobileStyle.Button("Seçilenleri içe aktar", () =>
+            {
+                if (selected.Count == 0) { status.Text = "En az bir hesap seçin."; return; }
+                if (!new FeatureFlags(store).Enabled(Feature.Authenticator)) return;
+                var additions = AuthenticatorMigration.NewAccounts(fresh.Where(a => selected.Contains(a.Id)),
+                    store.AuthenticatorAccounts()).Select(a => a with { Group = group is > 0 ? group : null }).ToArray();
+                if (additions.Length > 0)
+                {
+                    store.SaveAuthenticatorAccounts(additions);
+                    drive.Changed();
+                }
+                ResetPreview();
+                status.Text = $"{additions.Length} hesap eklendi.";
+                Refresh();
+            }, true));
+            preview.Children.Add(MobileStyle.Button("Vazgeç", ResetPreview));
             return true;
         }
         catch (Exception error) when (error is FormatException or OverflowException or ArgumentException)
         {
-            status.Text = "TOTP kurulumu okunamadı. Kurulum anahtarını veya bağlantıyı kontrol et.";
+            status.Text = "Kurulum anahtarı veya QR biçimi desteklenmiyor.";
             return false;
         }
+    }
+
+    private readonly VerticalStackLayout preview = new() { Spacing = 6 };
+    private void ResetPreview()
+    {
+        migration.Reset();
+        preview.Children.Clear();
+        status.Text = "";
     }
 }

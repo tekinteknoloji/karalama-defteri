@@ -9,8 +9,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>Karalama Defteri</ApplicationTitle>
     <ApplicationId>com.tekinteknoloji.karalamadefteri</ApplicationId>
-    <ApplicationDisplayVersion>0.6.3</ApplicationDisplayVersion>
-    <ApplicationVersion>72</ApplicationVersion>
+    <ApplicationDisplayVersion>0.8.0</ApplicationDisplayVersion>
+    <ApplicationVersion>76</ApplicationVersion>
     <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
@@ -25,9 +25,24 @@
   <PropertyGroup Condition="'$(GooglePlayBuild)' == 'true'">
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <AndroidPackageFormats>aab</AndroidPackageFormats>
+    <AndroidLinkTool Condition="'$(Configuration)' == 'Release'">r8</AndroidLinkTool>
+    <AndroidR8ObfuscationMode Condition="'$(Configuration)' == 'Release'">private-members</AndroidR8ObfuscationMode>
+    <!-- The managed linker emits the R8 keep rules for Java APIs reached via JNI. -->
+    <PublishTrimmed Condition="'$(Configuration)' == 'Release'">true</PublishTrimmed>
+    <TrimMode Condition="'$(Configuration)' == 'Release'">partial</TrimMode>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
     <AndroidManifest>../../play/AndroidManifest.xml</AndroidManifest>
   </PropertyGroup>
   <ItemGroup Condition="'$(GooglePlayBuild)' == 'true'">
+    <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlcipher.android" Version="2.1.11" ExcludeAssets="all" />
+    <PackageReference Include="Xamarin.AndroidX.Sqlite" Version="2.5.2.1" />
+    <AndroidNativeLibrary Include="../../play/tools/sqlcipher/arm64-v8a/libe_sqlcipher.so" />
+    <AndroidNativeLibrary Include="../../play/tools/sqlcipher/x86_64/libe_sqlcipher.so" />
+    <AndroidLibrary Include="../../play/tools/sqlcipher/sqlcipher-jni.jar" Bind="false" />
+    <ProguardConfiguration Include="../../play/r8-interop.pro" />
+    <MauiAsset Include="../../play/SQLCIPHER-LICENSE.md" LogicalName="licenses/SQLCIPHER-LICENSE.md" />
+    <MauiAsset Include="../../play/OPENSSL-LICENSE.txt" LogicalName="licenses/OPENSSL-LICENSE.txt" />
     <Compile Remove="AndroidUpdatePage.cs" />
     <Compile Remove="Platforms/Android/AndroidUpdate.cs" />
     <Compile Include="../../play/AndroidUpdatePage.cs" Link="AndroidUpdatePage.cs" />

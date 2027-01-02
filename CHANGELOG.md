@@ -1,5 +1,16 @@
 # Karalama Defteri değişiklik günlüğü
 
+## Android 0.8.0 (76) — 02.01.2027 · Google Play Alpha incelemesine gönderildi
+
+- Şifre üretici, sol menünün sonunda Doğrulayıcı altına taşındı.
+- Doğrulayıcıda QR ile içe aktarma, seçim önizlemesi ve tekrar kontrolü eklendi. Sayaçlı hesaplar destekleniyor.
+- Tüm gruplardan seçimle Google toplu QR veya hesap başına standart QR gösterilebilir. Ana parola gerekir ve her QR 60 saniye sonra gizlenir.
+
+## Android 0.7.0 (75) — 02.01.2027 · Yerel test
+
+- Gruplar menüsünden 8–64 karakterlik şifre üretme, yenileme ve kopyalama eklendi. Pano erişilebilirse 30 saniye sonra yalnızca oluşturulan kopya temizlenir.
+- Grup menüsündeki boşluklar ve kaydırma çubuğu inceltildi. Seçili yol ve açık dallar vurgulandı. Eksi düğmesi diğer dalları kapatır.
+
 ## Windows 2.7.1 — 26.12.2026
 
 - GitHub paketi yerel Google Drive yapılandırması olmadan hazırlandı. Drive için mevcut Veri/google-oauth.json dosyası gerekir.
@@ -9,10 +20,21 @@
 - Sol menüde Şifre üretici ile 8–64 karakterlik şifre oluşturma, karakter türlerini seçme ve kopyalama eklendi.
 - Grup satırları sıklaştırıldı, kaydırma çubuğu inceltildi. Açık dallar ve seçili yol vurgulandı.
 
+## Android 0.6.5 — 12.12.2026
+
+- Play paketindeki R8 kuralları güvenli depolama ve Drive oturumu için gereken AndroidX ve Tink sınıflarını koruyor.
+
 ## Windows 2.6.4 — 12.12.2026
 
 - Sol kenar çubuğu sağ kenarından sürüklenerek boyutlandırılabilir. Tercih uygulama yeniden açıldığında korunur.
 - Grup ağacında dallar kılavuz çizgileriyle gösterilir ve grup simgeleri aynı hizada durur. Gruplar başlığındaki düğme, seçili grubun yolu dışındaki dalları kapatır.
+
+## Android 0.6.4 — 28.11.2026
+
+- Google Play Release paketinde Android DEX kodu için R8 etkinleştirildi. Sürüm kodu 73.
+- Play paketindeki Android SQLCipher kitaplığı 16 KB bellek sayfası uyumluluğu için yenilendi.
+- Şifreli veritabanının anahtarı ilk SQL işlemi yapılmadan uygulanıyor. Bu değişiklik mevcut şifreli notların güncel SQLCipher ile açılmasını sağlıyor.
+- Android 15 ve sonraki sürümlerde sistem çubukları ve ekran çentiği için güvenli boşluklar uygulandı, Material bağımlılığı güncellendi.
 
 ## Windows 2.6.3 — 24.11.2026
 

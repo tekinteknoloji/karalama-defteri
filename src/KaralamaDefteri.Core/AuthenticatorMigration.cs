@@ -5,6 +5,25 @@ internal sealed class AuthenticatorMigration
     private readonly Dictionary<int, OtpAccount[]> parts = [];
     private (ulong Id, int Size)? batch;
 
+    internal int Received => parts.Count;
+    internal int Expected => batch?.Size ?? 0;
+    internal void Reset() { parts.Clear(); batch = null; }
+
+    internal static OtpAccount[] NewAccounts(IEnumerable<OtpAccount> incoming, IEnumerable<OtpAccount> existing)
+    {
+        static string Key(OtpAccount account)
+        {
+            var bytes = Authenticator.Decode(account.Secret);
+            try { return Authenticator.Encode(bytes); }
+            finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(bytes); }
+        }
+        // A rescan must never reset a live HOTP counter or overwrite local metadata.
+        static (string, string, int, int, bool) Identity(OtpAccount a) =>
+            (Key(a), a.Algorithm, a.Digits, a.Counter.HasValue ? 0 : a.Period, a.Counter.HasValue);
+        var known = existing.Select(Identity).ToHashSet();
+        return incoming.Where(a => known.Add(Identity(a))).ToArray();
+    }
+
     internal static string[] Export(IReadOnlyList<OtpAccount> accounts)
     {
         if (accounts.Count is < 1 or > 300) throw new FormatException("Aktarımda 1–300 hesap seçin.");

@@ -8,6 +8,9 @@ Başka bir bilgisayara veya USB belleğe taşımak için önce sistem tepsisinde
 Çıkış'ı seçin. Ardından exe ve Veri klasörü dahil klasörün tamamını kopyalayın.
 Yeni konumda exe'ye çift tıklayın.
 
+Sol menüden Şifre üretici’yi açıp uzunluğu ve karakter türlerini seçin.
+Kurulum ve kullanım kılavuzları için https://github.com/tekinteknoloji/karalama-defteri#kılavuz
+
 Windows ile başlat seçeneği varsayılan olarak kapalıdır.
 
 Tekin Teknoloji — https://tekinteknoloji.com

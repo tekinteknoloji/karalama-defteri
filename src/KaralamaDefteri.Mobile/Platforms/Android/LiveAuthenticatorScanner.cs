@@ -9,7 +9,7 @@ namespace KaralamaDefteri.Mobile;
 
 // Use the platform preview API directly so frames can be decoded locally without taking a photograph.
 #pragma warning disable CS0618
-internal sealed class LiveAuthenticatorScanner(Activity activity, Func<string, bool> accept) :
+internal sealed class LiveAuthenticatorScanner(Activity activity, Func<string, bool> accept, Func<string> guidance) :
     Java.Lang.Object, ISurfaceHolderCallback, Camera.IPreviewCallback
 {
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -105,7 +105,7 @@ internal sealed class LiveAuthenticatorScanner(Activity activity, Func<string, b
                 !value.StartsWith("otpauth", StringComparison.OrdinalIgnoreCase)) return;
             previous = value;
             if (accept(value)) dialog.Dismiss();
-            else if (hint != null) hint.Text = "Aktarım tamamlanmadı. Sonraki QR bölümünü göster.";
+            else if (hint != null) hint.Text = guidance();
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
         {

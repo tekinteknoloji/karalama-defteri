@@ -2,9 +2,11 @@
 
 **Windows ve Android için Türkçe not defteri.** Müşteri ve proje notlarını firmalara göre ayırın, notlara ekran görüntüsü ekleyin ve aradığınızı arama kutusundan bulun. Yazdıklarınız otomatik kaydedilir. Windows sürümü klasörüyle birlikte taşınabilir.
 
-[Windows 2.5.1 EXE](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/v2.5.1) · [Android 0.5.10 APK](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/android-v0.5.10) · [Tüm sürümler](https://github.com/tekinteknoloji/karalama-defteri/releases)
+[Windows 2.7.1 EXE](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/v2.7.1) · [Android 0.6.5 APK](https://github.com/tekinteknoloji/karalama-defteri/releases/tag/android-v0.6.5) · [Tüm sürümler](https://github.com/tekinteknoloji/karalama-defteri/releases)
 
-Bu kılavuz yayımlanmış paketleri ve kaynak kodundaki Windows 2.6.0 ile Android 0.6.0 değişikliklerini kapsar. Adaya özel adımlar aşağıda sürüm numarasıyla belirtilmiştir.
+[Kurulum kılavuzu](KURULUM.md) · [Kullanım kılavuzu](KULLANIM.md) · [Sürüm geçmişi](CHANGELOG.md)
+
+Android 0.8.0 (76) Google Play Alpha kapalı testi için incelemeye gönderildi. Yukarıdaki GitHub APK’sı 0.6.5 sürümüdür. Yeni menü ve hesap aktarımı için cihazınızdaki sürümü kontrol edin.
 
 ## Kılavuz
 
@@ -20,13 +22,17 @@ Bu kılavuz yayımlanmış paketleri ve kaynak kodundaki Windows 2.6.0 ile Andro
 
 ## Android
 
+**Google Play:** Kapalı teste katıldığınız hesapla Play Store üzerinden yükleyin ve güncelleyin. [Kanal ve sürüm ayrıntıları](KURULUM.md).
+
+**GitHub APK:**
+
 1. Android sürümünün **Assets** bölümünden **KaralamaDefteri-Android.apk** dosyasını indirip açın. Android isterse APK’yı açan kaynağa kurulum izni verin. Yayın APK’sı Android 6 ve üzerini hedefler.
 2. **Yeni not** ile yazmaya başlayın. **Gruplar** çekmecesinden firma seçebilir ve aramada `@grup` filtresini kullanabilirsiniz. Notlara dosya seçiciden, kameradan veya Android paylaşım menüsünden resim ekleyebilirsiniz.
 3. **⋯ → Ayarlar → Özellikler** üzerinden Pano veya Doğrulayıcı’yı açın. Doğrulayıcı için önce **Güvenlik → Şifrelemeyi aç** ile ana parola belirleyin. Android 11 ve üzerinde cihaz ekran kilidiyle biyometrik kilidi de etkinleştirebilirsiniz. Şifreli veritabanı uygulama yeniden başlatıldığında ana parola ister.
 4. **Ayarlar → Hızlı not widget’ı** ile ana ekrana bir kısayol ekleyebilir veya uygulama simgesine uzun basıp **Yeni not** seçebilirsiniz.
 5. Yeni sürüm için **Ayarlar → Güncellemeler → Şimdi kontrol et** yolunu kullanın. APK’nın boyutu, SHA-256 özeti ve imza uyumu doğrulanır. **Kur** düğmesi Android’in kurulum onayını açar. Android isterse Karalama Defteri’ne bu kaynaktan kurulum izni verip **Kur**’a yeniden dokunun.
 
-**Android 0.5.10:** Sol üstteki grup simgesi çekmeceyi açar. Sağ alttaki **+** ile seçili gruba not ekleyebilirsiniz. Üst çubukta arama, **Etiketler**, renk ve **Kart/Liste** seçenekleri bulunur. Katlanabilir cihazlarda dar ekranda filtreler ikinci satıra geçer. **Etiketler** düğmesinden bir etiket seçin, seçili etiketi **×** ile temizleyin.
+**Ana ekran:** Sol üstteki grup simgesi çekmeceyi açar. Sağ alttaki **+** ile seçili gruba not ekleyebilirsiniz. Üst çubukta arama, **Etiketler**, renk ve **Kart/Liste** seçenekleri bulunur. Katlanabilir cihazlarda dar ekranda filtreler ikinci satıra geçer. **Etiketler** düğmesinden bir etiket seçin, seçili etiketi **×** ile temizleyin.
 
 - Kartı açıp düzenleyin. Uygulama değişiklikleri otomatik kaydeder. Editörde etiketleri düzenleyebilir, kontrol listesi öğelerini işaretleyebilir ve metin bulup değiştirebilirsiniz.
 - Karta uzun basarak **Gruba taşı** ve **Sil** gibi işlemlere erişin. Bir gruba uzun basarak alt grup oluşturun. Grup okları alt dalları açar ve kapatır.
@@ -141,14 +147,11 @@ Notları göremiyorsanız önce hesabı, sonra alanı ve eşitleme durumunu kont
 
 Google Authenticator aktarım biçiminin 2. sürümü **v2.1.1** ve sonrasında desteklenir. Doğrulayıcı ayrıca tek hesap için `otpauth://` bağlantısını ve elle TOTP/HOTP girişini destekler. Aktarım QR’ı hesapların gizli anahtarlarını içerir. Gerçek hesaplara ait QR’ları paylaşmayın.
 
-### Android 0.6.0 adayı ile canlı QR ve seçili hesapları dışa aktarma
+### Android 0.8.0 ile hesap taşıma
 
-1. **Doğrulayıcı → QR kodu tara** seçeneğini açın. Android sorarsa kamera izni verin.
-2. QR’ın tamamını kamera çerçevesine alın. Uygulama önizlemeden okuyup hesabı ekler. Google Authenticator birden fazla QR üretirse bütün parçaları sırayla okutun.
-3. Hesap göndermek için **Hesapları QR ile dışa aktar** bölümünden yalnızca taşınacak hesapları seçin. Ana parolanızı girip **Seçilenleri QR olarak göster**’e dokunun.
-4. Hedef Google Authenticator’da **Hesapları aktar → Hesapları içe aktar** ekranından gösterilen QR’ları sırayla tarayın. Uygulamalar arası gerçek içe aktarma testi bu aday için bekliyor.
+**Doğrulayıcı → Hesap aktarımı** altında **İçe aktar** veya **Dışa aktar** seçin. [Toplu QR, hesap seçimi ve doğrulama adımları](KULLANIM.md).
 
-### Windows 2.6.0 adayı ile hesap tablosu
+### Windows 2.7.1 ile hesap tablosu
 
 Tablo hizmeti, hesabı, grubu, kodu ve kalan süreyi ayrı sütunlarda gösterir. Kısayollar Doğrulayıcı penceresi açıkken kullanılır.
 
@@ -161,7 +164,7 @@ Tablo hizmeti, hesabı, grubu, kodu ve kalan süreyi ayrı sütunlarda gösterir
 | Enter | Seçili hesabı düzenle |
 | Delete | Seçili hesabı kaldır |
 
-Hesap ekledikten sonra diğer cihazda göründüğünü doğrulayın. Aynı deneme hesabı iki yerde farklı kod gösterirse cihaz saatlerini otomatik ayarlayın ve iki kodu aynı 30 saniyelik aralıkta karşılaştırın. Bu adayların karşılıklı kod eşleşmesi canlı kabul sırasında doğrulanacak.
+Hesap ekledikten sonra diğer cihazda göründüğünü doğrulayın. Aynı deneme hesabı iki yerde farklı kod gösterirse cihaz saatlerini otomatik ayarlayın ve iki kodu aynı 30 saniyelik aralıkta karşılaştırın. Gerçek hesaplarla aktarımın ardından hedef cihazdaki kodu ilgili hizmette deneyin.
 
 ## Güncelleme ve sorun giderme
 

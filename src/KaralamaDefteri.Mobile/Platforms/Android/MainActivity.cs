@@ -26,6 +26,14 @@ public sealed class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+#if NET10_0_OR_GREATER
+        if (OperatingSystem.IsAndroidVersionAtLeast(35) &&
+            FindViewById(Android.Resource.Id.Content) is { } content)
+        {
+            content.SetOnApplyWindowInsetsListener(new SafeContentInsets());
+            content.RequestApplyInsets();
+        }
+#endif
         OnBackPressedDispatcher.AddCallback(this, new AppBackCallback(this));
         if (savedInstanceState is null) Receive(Intent);
     }
@@ -71,18 +79,26 @@ public sealed class MainActivity : MauiAppCompatActivity
         var theme = app.UserAppTheme == AppTheme.Unspecified ? app.RequestedTheme : app.UserAppTheme;
         var light = theme != AppTheme.Dark;
         var background = Android.Graphics.Color.ParseColor(light ? MobileStyle.LightBackground : MobileStyle.DarkBackground);
-        if (OperatingSystem.IsAndroidVersionAtLeast(28) && window.Attributes is { } attributes &&
+        if (OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            window.DecorView?.SetBackgroundColor(background);
+        }
+        else
+        {
+            window.SetStatusBarColor(background);
+            window.SetNavigationBarColor(background);
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
+            {
+                window.StatusBarContrastEnforced = false;
+                window.NavigationBarContrastEnforced = false;
+            }
+        }
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35) &&
+            OperatingSystem.IsAndroidVersionAtLeast(28) && window.Attributes is { } attributes &&
             attributes.LayoutInDisplayCutoutMode != LayoutInDisplayCutoutMode.ShortEdges)
         {
             attributes.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.ShortEdges;
             window.Attributes = attributes;
-        }
-        window.SetStatusBarColor(background);
-        window.SetNavigationBarColor(background);
-        if (OperatingSystem.IsAndroidVersionAtLeast(29))
-        {
-            window.StatusBarContrastEnforced = false;
-            window.NavigationBarContrastEnforced = false;
         }
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
         {
@@ -100,6 +116,21 @@ public sealed class MainActivity : MauiAppCompatActivity
         }
 #pragma warning restore CA1422, CS0618
     }
+
+#if NET10_0_OR_GREATER
+    private sealed class SafeContentInsets : Java.Lang.Object, Android.Views.View.IOnApplyWindowInsetsListener
+    {
+        public WindowInsets OnApplyWindowInsets(Android.Views.View view, WindowInsets insets)
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            {
+                var safe = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout());
+                view.SetPadding(safe.Left, safe.Top, safe.Right, safe.Bottom);
+            }
+            return insets;
+        }
+    }
+#endif
 
     private async void Receive(Intent? intent)
     {
